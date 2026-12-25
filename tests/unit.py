@@ -37,6 +37,12 @@ def suite(lang):
         f = '%s/%s/%s-%s.log' % (base, time.strftime('%Y-%m'), time.strftime('%Y-%m-%d'), h._(name, h.FILES[name]))
         return open(f, encoding='utf-8').read() if os.path.exists(f) else ''
 
+    # the same folder under two names is watched once
+    os.symlink(home, top + '/again')
+    h.cfg['watch'] = '%s %s/again %s/none' % (home, top, top)
+    assert [w for w in s.watch_list() if w.startswith(top)] == [home]
+    h.cfg['watch'] = ''
+
     # files: new, removed, mode, content, and one summary when many change at once
     s.watch_list = lambda: [home]
     for n in ('.bashrc', 'gone', 'text'):

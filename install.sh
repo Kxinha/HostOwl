@@ -89,10 +89,10 @@ need_packages() {
         die "on an immutable system install them first: rpm-ostree install$(echo " $missing" | sed 's/iproute2/iproute/') and reboot"
     elif have dnf || have yum; then
         # shellcheck disable=SC2046
-        "$(have dnf && echo dnf || echo yum)" install -y -q $(echo "$missing" | sed 's/iproute2/iproute/')
+        "$(have dnf && echo dnf || echo yum)" install -y -q $(echo "$missing" | sed 's/iproute2/iproute/') >/dev/null
     elif have zypper; then
         # shellcheck disable=SC2086
-        zypper --non-interactive --quiet install --no-recommends $missing
+        zypper --non-interactive --quiet install --no-recommends $missing >/dev/null
     elif have apk; then
         # shellcheck disable=SC2086
         apk add --quiet $missing

@@ -29,7 +29,7 @@ import tempfile
 import threading
 import time
 
-VERSION = '1.0.0'
+VERSION = '1.0.1'
 CONF = '/etc/hostowl.conf'
 REPO = 'https://github.com/Kxinha/HostOwl'
 MIRROR = 'https://gitlab.com/kxinha/HostOwl'
@@ -871,7 +871,16 @@ class Service:
         for u in pwd.getpwall():
             if (u.pw_uid == 0 or 1000 <= u.pw_uid < 60000) and u.pw_dir.count('/') >= 1 and u.pw_dir != '/':
                 out += [os.path.join(u.pw_dir, h) for h in WATCHED_HOME]
-        return out
+        seen, unique = set(), []
+        for w in out:           # /boot/EFI and /boot/efi are the same folder on FAT
+            try:
+                st = os.stat(w)
+            except OSError:
+                continue
+            if (st.st_dev, st.st_ino) not in seen:
+                seen.add((st.st_dev, st.st_ino))
+                unique.append(w)
+        return unique
 
     def check_files(self):
         old, new = self.files, {}
@@ -1296,7 +1305,7 @@ def update():
     if tuple(map(int, version.split('.'))) <= tuple(map(int, VERSION.split('.'))):
         print(_('HostOwl %s is the newest version', 'HostOwl %s ja e a versao mais nova') % VERSION)
         return
-    print('HostOwl %s -> %s' % (VERSION, version))
+    print('HostOwl %s -> %s' % (VERSION, version), flush=True)
     got = {}
     for name in ('SHA256SUMS', 'install.sh'):
         with urllib.request.urlopen(urllib.request.Request(files + '/' + name, headers={'User-Agent': 'hostowl'}), timeout=30) as r:
